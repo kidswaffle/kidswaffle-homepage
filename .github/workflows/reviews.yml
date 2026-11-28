@@ -1,11 +1,12 @@
 name: monthly-reviews
 on:
   schedule:
-    - cron: '0 1 * * 6' # every Saturday 10:00 Korea time; the gate below lets only the last Saturday of the month through
+    - cron: '0 1 * * 6,0,1' # Sat, Sun, Mon 10:00 Korea time; the gate below picks the last Saturday of the month and, if needed, the two days after it
   workflow_dispatch:
 permissions:
   contents: write
   pull-requests: write
+  actions: read
 jobs:
   gate:
     runs-on: ubuntu-latest
@@ -13,11 +14,28 @@ jobs:
       go: ${{ steps.g.outputs.go }}
     steps:
       - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
+          # Runs on the last Saturday of the month. If that run did not finish its collection (for example the
+          # site refused the visit), the next two days (Sunday, Monday) try again until one run succeeds.
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          THIS=$(TZ=Asia/Seoul date +%m); NEXT_WEEK=$(TZ=Asia/Seoul date -d '+7 days' +%m)
-          # the last Saturday is the one whose next Saturday falls in the next month
-          if [ "$THIS" != "$NEXT_WEEK" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; echo "Not the last Saturday of the month, skipping."; fi
+          is_last_saturday() { # $1 = date; true when it is a Saturday whose next Saturday falls in the next month
+            [ "$(date -d "$1" +%u)" = 6 ] && [ "$(date -d "$1" +%m)" != "$(date -d "$1 + 7 days" +%m)" ]
+          }
+          TODAY=$(TZ=Asia/Seoul date +%F)
+          if is_last_saturday "$TODAY"; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if is_last_saturday "$TODAY - 1 day" || is_last_saturday "$TODAY - 2 days"; then
+            # did an earlier run of this window already collect successfully?
+            SINCE=$(date -u -d "$TODAY - 3 days" +%FT%TZ)
+            DONE=0
+            for ID in $(gh run list --workflow monthly-reviews.yml --limit 10 --json databaseId,createdAt --jq ".[] | select(.createdAt > \"$SINCE\") | .databaseId"); do
+              if gh api "repos/$GH_REPO/actions/runs/$ID/jobs" --jq '[.jobs[] | select(.name == "collect" and .conclusion == "success")] | length' | grep -qv '^0$'; then DONE=1; fi
+            done
+            if [ "$DONE" = 0 ]; then echo "No successful collection yet, retrying."; echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          fi
+          echo "go=false" >> "$GITHUB_OUTPUT"; echo "Nothing to do today."
   collect:
     needs: gate
     if: needs.gate.outputs.go == 'true'
