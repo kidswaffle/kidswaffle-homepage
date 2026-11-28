@@ -25,7 +25,12 @@ async function chooseStore(page, store) {
 }
 
 async function storeReviews(browser, store) {
-  const ctx = await browser.newContext({ locale: 'ko-KR', viewport: { width: 430, height: 932 } });
+  // look like an ordinary phone browser: the site's firewall sometimes refuses the default headless one (HTTP 417)
+  const ctx = await browser.newContext({
+    locale: 'ko-KR', timezoneId: 'Asia/Seoul', viewport: { width: 430, height: 932 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+    extraHTTPHeaders: { 'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7' }
+  });
   const page = await ctx.newPage();
   try {
     await chooseStore(page, store);
