@@ -10,13 +10,25 @@ const PAGES = 4; // newest ~40 reviews per store are judged
 const clean = (s) => String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 const fmtDate = (s) => { const d = String(s || '').replace(/\D/g, ''); return d.length >= 8 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}` : ''; };
 
+
+// The store picker is not always on the first screen (it can load late, or the site shows a different landing page),
+// so try the home page, then the picker's own address, and say what the page looked like if it still fails.
+async function chooseStore(page, store) {
+  const link = page.locator('a', { hasText: store.label }).first();
+  for (const url of ['https://www.classkok.com/', 'https://www.classkok.com/selectStore.do']) {
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+    try { await link.click({ timeout: 15000 }); await page.waitForLoadState('networkidle').catch(() => {}); return; }
+    catch { console.error(`store link "${store.label}" not found on ${url} (page: ${page.url()} / "${await page.title().catch(() => '?')}")`); }
+  }
+  throw new Error('could not choose the store');
+}
+
 async function storeReviews(browser, store) {
   const ctx = await browser.newContext({ locale: 'ko-KR', viewport: { width: 430, height: 932 } });
   const page = await ctx.newPage();
   try {
-    await page.goto('https://www.classkok.com', { waitUntil: 'networkidle', timeout: 45000 });
-    await page.locator('a', { hasText: store.label }).first().click({ timeout: 10000 });
-    await page.waitForLoadState('networkidle').catch(() => {});
+    await chooseStore(page, store);
     await page.goto('https://www.classkok.com/', { waitUntil: 'networkidle' });
     // the home page opens a promo popup that covers the search button
     await page.evaluate(() => { document.querySelectorAll('.main-popup-wrap').forEach((e) => e.remove()); document.querySelector('#popLctrSrch').click(); });
