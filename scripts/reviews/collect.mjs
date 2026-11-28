@@ -24,6 +24,12 @@ const browser = await chromium.launch();
 let classkok = [], blogs = [];
 try { classkok = await fetchClasskok(browser); blogs = await fetchBlogs(browser); } finally { await browser.close(); }
 
+// A failed visit must never look like "nothing new": if a store returned nothing, stop with an error so the owner is told.
+if (!DRY && ['suwon', 'unjeong'].some((k) => !classkok.some((r) => r.store === k))) {
+  console.error('클래스콕 후기를 가져오지 못한 지점이 있습니다. 수집을 중단합니다.');
+  process.exit(1);
+}
+
 if (DRY) {
   fs.mkdirSync('dryrun', { recursive: true });
   fs.writeFileSync('dryrun/classkok.json', JSON.stringify(classkok.slice(0, 40), null, 1));

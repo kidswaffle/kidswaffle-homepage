@@ -56,12 +56,20 @@ async function storeReviews(browser, store) {
 export async function fetchClasskok(browser) {
   const all = [];
   for (const store of STORES) {
-    try {
-      const rows = await storeReviews(browser, store);
-      rows.sort((a, b) => b.date.localeCompare(a.date));
-      console.log(`classkok ${store.key}: ${rows.length} reviews, newest ${rows[0] && rows[0].date}`);
-      all.push(...rows);
-    } catch (e) { console.error(`classkok ${store.key} failed: ${e.message}`); }
+    // the site is sometimes slow or refuses a visit: try up to 3 times before giving up on a store
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const rows = await storeReviews(browser, store);
+        if (rows.length === 0) throw new Error('no reviews came back');
+        rows.sort((a, b) => b.date.localeCompare(a.date));
+        console.log(`classkok ${store.key}: ${rows.length} reviews, newest ${rows[0] && rows[0].date}`);
+        all.push(...rows);
+        break;
+      } catch (e) {
+        console.error(`classkok ${store.key} attempt ${attempt} failed: ${e.message}`);
+        if (attempt < 3) await new Promise((r) => setTimeout(r, 8000 * attempt));
+      }
+    }
   }
   return all;
 }
