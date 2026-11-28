@@ -13,7 +13,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --no-save --no-package-lock playwright@1.49.1
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/rawdump.mjs
+      - run: node scripts/dbg.mjs
       - name: Can images be downloaded without a session?
         run: |
           U=$(node -e "const o=require('./rawdump/out.json');const s=o.suwon&&o.suwon.sample;console.log(s?JSON.stringify(s):'')")
