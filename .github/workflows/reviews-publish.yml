@@ -16,12 +16,26 @@ jobs:
       GH_REPO: ${{ github.repository }}
       HOLD_HOURS: 72
     steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
       - name: Merge requests that waited long enough
         run: |
           gh pr list --state open --json number,headRefName,createdAt,isDraft,title > prs.json
           NOW=$(date -u +%s)
+          MERGED=""
           for N in $(jq -r --argjson now "$NOW" --argjson hold "$HOLD_HOURS" \
             '.[] | select(.headRefName | startswith("reviews/")) | select(.isDraft | not) | select(.title | contains("[사진 확인 필요]") | not) | select(($now - (.createdAt | fromdateiso8601)) >= ($hold * 3600)) | .number' prs.json | sort -n); do
             echo "Publishing pull request #$N"
             gh pr merge "$N" --squash --delete-branch
+            MERGED="$MERGED #$N"
           done
+          echo "MERGED=$MERGED" >> "$GITHUB_ENV"
+      - name: Send the result to Telegram (only when something was published, or on failure)
+        if: failure() || env.MERGED != ''
+        run: node scripts/reviews/telegram.mjs
+        env:
+          KIND: publish
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

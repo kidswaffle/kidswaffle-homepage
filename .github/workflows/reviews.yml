@@ -1,13 +1,26 @@
 name: monthly-reviews
 on:
   schedule:
-    - cron: '0 1 1 * *' # the 1st of every month, 10:00 Korea time
+    - cron: '0 1 * * 6' # every Saturday 10:00 Korea time; the gate below lets only the last Saturday of the month through
   workflow_dispatch:
 permissions:
   contents: write
   pull-requests: write
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - id: g
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          THIS=$(TZ=Asia/Seoul date +%m); NEXT_WEEK=$(TZ=Asia/Seoul date -d '+7 days' +%m)
+          # the last Saturday is the one whose next Saturday falls in the next month
+          if [ "$THIS" != "$NEXT_WEEK" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; echo "Not the last Saturday of the month, skipping."; fi
   collect:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -55,3 +68,13 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
+      - name: Send the result to Telegram
+        if: always()
+        run: node scripts/reviews/telegram.mjs
+        env:
+          KIND: collect
+          JOB_STATUS: ${{ job.status }}
+          WAITING: ${{ steps.waiting.outputs.waiting }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
