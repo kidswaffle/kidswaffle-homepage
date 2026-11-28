@@ -1,3 +1,30 @@
-total 0
-suwon: 0 rows
-unjeong: 0 rows
+total 24
+suwon: 12 rows
+  2026.11.28 황*솜 len=109 rating=5 photos=1 new 아기가 좋아하는 키즈와플~!!
+  2026.11.27 김*연 len=139 rating=5 photos=1 new 수업이 알차고 코스튬도 귀여워요~
+  2026.11.27 김*영 len=257 rating=5 photos=2 new 첫 문센 대만족예요
+  2026.11.27 이*윤 len=191 rating=5 photos=1 new 집에서 하기 어려운 촉감놀이를 할수 
+  2026.11.25 김*아 len=148 rating=5 photos=1 new 첫 문화센터 나들이
+  2026.11.02 곽*선 len=50 rating=5 photos=1 new 굿굿굿
+  2026.11.02 이*림 len=123 rating=5 photos=1 ALREADY 키즈와플 너무 좋아요!
+  2026.10.31 황*솜 len=102 rating=5 photos=1 ALREADY 키즈와플 너무 좋아요!
+  2026.10.31 안*희 len=52 rating=5 photos=0 new 아기가 정말 좋아한 수업
+  2026.10.30 한*미 len=111 rating=5 photos=1 new 아기가 좋아해요😆
+  2026.10.30 신*미 len=62 rating=5 photos=1 new 한달간 유익하고 즐겁게 보냈습니다
+  2026.10.30 윤*이 len=119 rating=5 photos=1 new 또 수업듣고 싶어요!
+unjeong: 12 rows
+  2026.11.27 염*아 len=118 rating=5 photos=2 new 아이가 너무 좋아하는 수업
+  2026.11.27 송*지 len=221 rating=5 photos=2 new 첫 키즈와플 오감팡팡 한 달 수업 후
+  2026.11.27 강*선 len=153 rating=5 photos=0 new 키즈와플 후기
+  2026.11.27 신*진 len=429 rating=5 photos=4 new 시간가는줄 모르는 키즈와플 수강후기
+  2026.11.27 최*진 len=43 rating=5 photos=1 new 오감팡팡 재밌어요
+  2026.11.27 이*화 len=71 rating=5 photos=1 new 너무 만족해요
+  2026.11.27 윤*혜 len=108 rating=5 photos=1 new 첫문센 만족스러워요!
+  2026.11.27 박*은 len=28 rating=5 photos=1 new 오감팡팡 너무 좋아요♥️
+  2026.11.27 정*빈 len=100 rating=5 photos=1 new 클래스콕 만족 합니다
+  2026.11.27 강*비 len=78 rating=5 photos=1 new 10개월 문화센터 후기
+  2026.11.27 박*후 len=203 rating=5 photos=4 new 6개월아기 오감팡팡 후기
+  2026.11.06 박*영 len=101 rating=5 photos=1 new 수업이 알차고 좋아요!
+--- logs
+classkok suwon: 12 reviews, newest 2026.11.28
+classkok unjeong: 12 reviews, newest 2026.11.27
