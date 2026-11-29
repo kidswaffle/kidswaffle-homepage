@@ -1,16 +1,21 @@
 name: site-check
-# Test helper: starts the real monthly-reviews workflow once, the same way its retry step does.
+# Test helper: starts the real monthly-reviews workflow once, the same way its retry step does, and keeps the answer.
 on:
   push:
     branches: [site-check]
 permissions:
-  contents: read
+  contents: write
   actions: write
 jobs:
   start:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh workflow run monthly-reviews.yml --ref main -f attempt=1
+        run: |
+          mkdir -p rawdump
+          { echo "--- workflow list"; gh workflow list --all 2>&1; echo "--- dispatch"; gh workflow run monthly-reviews.yml --ref main -f attempt=1 2>&1; echo "exit=$?"; echo "--- view"; gh workflow view monthly-reviews.yml --yaml 2>&1 | head -20; } > rawdump/dispatch.txt 2>&1 || true
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -f rawdump; git commit -m "dispatch result" ; git push
