@@ -1,23 +1,16 @@
 name: site-check
+# Test helper: starts the real monthly-reviews workflow once, the same way its retry step does.
 on:
   push:
     branches: [site-check]
 permissions:
-  contents: write
+  contents: read
+  actions: write
 jobs:
-  check:
+  start:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm install --no-save --no-package-lock playwright@1.49.1
-      - run: npx playwright install --with-deps chromium
-      - run: node scripts/diag.mjs
-      - name: Can images be downloaded without a session?
-        run: |
-          U=$(node -e "const o=require('./rawdump/out.json');const s=o.suwon&&o.suwon.sample;console.log(s?JSON.stringify(s):'')")
-          echo "$U" > rawdump/sample.txt
-      - run: |
-          git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add -f rawdump; git commit -m "rawdump"; git push
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run monthly-reviews.yml --ref main -f attempt=1
