@@ -1,0 +1,10 @@
+runner ip info: { "ip": "4.155.63.147", "city": "Moses Lake", "region": "Washington", "country": "US", "loc": "47.1301,-119.2781", "org": "AS8075 Microsoft Corporation", "postal": "98837", "timezone": "America/Los_Angeles", "readme": "https://ipinfo.io/missingauth" }
+fetch[node-default] 417 server=null via=null len=1180 body=<!DOCTYPE html> <html> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width"> <title>417 Expectation Failed</title> <style type="text/css"> body { font-family: Calibri, Verd
+fetch[chrome-ua] 417 server=null via=null len=1180 body=<!DOCTYPE html> <html> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width"> <title>417 Expectation Failed</title> <style type="text/css"> body { font-family: Calibri, Verd
+fetch[iphone-ua] 417 server=null via=null len=1180 body=<!DOCTYPE html> <html> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width"> <title>417 Expectation Failed</title> <style type="text/css"> body { font-family: Calibri, Verd
+pw-default: status=417 title="417 Expectation Failed" hasStoreLink=0 headers={"connection":"close","content-length":"1325","content-type":"text/html; charset=UTF-8","date":"Sun, 29 Nov 2026 00:09:36 GMT"}
+pw-default: first responses: 417 https://www.classkok.com/
+pw-default: body:  417 Expectation Failed The server cannot meet the requirements of the Expect request-header field. If you have any questions, please contact the administrator 
+pw-iphone: status=417 title="417 Expectation Failed" hasStoreLink=0 headers={"connection":"close","content-length":"1325","content-type":"text/html; charset=UTF-8","date":"Sun, 29 Nov 2026 00:09:40 GMT"}
+pw-iphone: first responses: 417 https://www.classkok.com/
+pw-iphone: body:  417 Expectation Failed The server cannot meet the requirements of the Expect request-header field. If you have any questions, please contact the administrator 
