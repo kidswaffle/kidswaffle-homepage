@@ -11,6 +11,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p rawdump
-          { for i in 1 2 3; do curl -s -m 40 https://www.kidswaffle.com/api/probe; echo; sleep 5; done; } > rawdump/probe.txt 2>&1 || true
+          { echo "--- image host (one photo that was published earlier)"; curl -s -o /dev/null -m 30 -w "%{http_code} %{size_download} bytes %{content_type}\n" "https://image.classkok.com/RVW/20261102/bdd1aa7b-21ff-45a8-9eb1-07fc6bb2e128.jpg"; } > rawdump/img.txt 2>&1 || true
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add -f rawdump; git commit -m "probe result"; git push
+          git add -f rawdump; git commit -m "image host result"; git push
