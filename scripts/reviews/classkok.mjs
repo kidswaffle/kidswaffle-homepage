@@ -16,7 +16,8 @@ const fmtDate = (s) => { const d = String(s || '').replace(/\D/g, ''); return d.
 async function chooseStore(page, store) {
   const link = page.locator('a', { hasText: store.label }).first();
   for (const url of ['https://www.classkok.com/', 'https://www.classkok.com/selectStore.do']) {
-    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    if (resp && resp.status() === 417) throw new Error('BLOCKED: 클래스콕 방화벽이 이 서버의 접속을 거부했습니다 (417)');
     await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
     try { await link.click({ timeout: 15000 }); await page.waitForLoadState('networkidle').catch(() => {}); return; }
     catch { console.error(`store link "${store.label}" not found on ${url} (page: ${page.url()} / "${await page.title().catch(() => '?')}")`); }
@@ -84,6 +85,7 @@ export async function fetchClasskok(browser) {
         break;
       } catch (e) {
         console.error(`classkok ${store.key} attempt ${attempt} failed: ${e.message}`);
+        if (e.message.startsWith('BLOCKED')) break; // the same server will be refused again
         if (attempt < 3) await new Promise((r) => setTimeout(r, 8000 * attempt));
       }
     }

@@ -3,10 +3,14 @@ on:
   schedule:
     - cron: '0 1 * * 6,0,1' # Sat, Sun, Mon 10:00 Korea time; the gate below picks the last Saturday of the month and, if needed, the two days after it
   workflow_dispatch:
+    inputs:
+      attempt:
+        description: 'attempt number (set by the workflow itself when it retries on a new server)'
+        default: '1'
 permissions:
   contents: write
   pull-requests: write
-  actions: read
+  actions: write
 jobs:
   gate:
     runs-on: ubuntu-latest
@@ -91,8 +95,25 @@ jobs:
         run: node scripts/reviews/telegram.mjs
         env:
           KIND: collect
+          ATTEMPT: ${{ inputs.attempt || '1' }}
+          MAX_ATTEMPTS: '6'
           JOB_STATUS: ${{ job.status }}
           WAITING: ${{ steps.waiting.outputs.waiting }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+  retry:
+    # The 클래스콕 firewall refuses some GitHub servers. A new run lands on another server, so try again a few times.
+    needs: [gate, collect]
+    if: always() && needs.collect.result == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Try again on a new server in 8 minutes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ATTEMPT: ${{ inputs.attempt || '1' }}
+        run: |
+          if [ "$ATTEMPT" -ge 6 ]; then echo "Gave up after $ATTEMPT attempts."; exit 0; fi
+          sleep 480
+          gh workflow run monthly-reviews.yml -f attempt=$((ATTEMPT + 1))

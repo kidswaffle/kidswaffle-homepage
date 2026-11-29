@@ -6,14 +6,19 @@ const { KIND, JOB_STATUS, WAITING, RUN_URL, PR_URL, MERGED, TELEGRAM_BOT_TOKEN, 
 const SITE = 'https://www.kidswaffle.com/#reviews';
 const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : '');
 const failed = JOB_STATUS && JOB_STATUS !== 'success';
+const attempt = Number(process.env.ATTEMPT || 1), maxAttempts = Number(process.env.MAX_ATTEMPTS || 1);
+const final = attempt >= maxAttempts;
 
 let msg;
 if (KIND === 'publish') {
   msg = failed
     ? `❌ 후기 자동 게시에 실패했습니다.\n실행 기록: ${RUN_URL}`
     : `✅ 후기가 홈페이지에 게시되었습니다. (승인 요청 ${(MERGED || '').trim()})\n${SITE}`;
+} else if (failed && !final) {
+  console.log(`attempt ${attempt}/${maxAttempts} failed; another attempt on a new server will follow, no message sent`);
+  process.exit(0);
 } else if (failed) {
-  msg = `❌ 후기 월간 자동 수집에 실패했습니다.\n실행 기록: ${RUN_URL}\n(승인 요청을 만들지 못한 경우 설정 확인이 필요합니다. Claude에게 이 메시지를 전달해 주세요.)`;
+  msg = `❌ 후기 월간 자동 수집에 ${maxAttempts}번 모두 실패했습니다.\n클래스콕 방화벽이 GitHub 서버의 접속을 막고 있을 수 있습니다. 내일 자동으로 다시 시도합니다(일·월요일).\n실행 기록: ${RUN_URL}\n(계속 실패하면 Claude에게 이 메시지를 전달해 주세요.)`;
 } else if (WAITING && WAITING !== '0') {
   msg = `⏸ 후기 월간 수집을 건너뛰었습니다.\n아직 처리되지 않은 승인 요청이 ${WAITING}건 있습니다. 먼저 확인해 주세요.\n${RUN_URL}`;
 } else if (PR_URL && read('pr-title.txt')) {
