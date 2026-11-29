@@ -1,0 +1,30 @@
+--- workflow list
+reviews-publish	active	406597876
+reviews-test	active	406579765
+monthly-reviews	active	388201909
+scrape-discovery	active	388195736
+site-check	active	388355683
+--- dispatch
+https://github.com/kidswaffle/kidswaffle-homepage/actions/runs/46218480000
+exit=0
+--- view
+name: monthly-reviews
+on:
+  schedule:
+    - cron: '0 1 * * 6,0,1' # Sat, Sun, Mon 10:00 Korea time; the gate below picks the last Saturday of the month and, if needed, the two days after it
+  workflow_dispatch:
+    inputs:
+      attempt:
+        description: 'attempt number (set by the workflow itself when it retries on a new server)'
+        default: '1'
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - id: g
