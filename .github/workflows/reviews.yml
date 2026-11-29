@@ -34,7 +34,7 @@ jobs:
             # did an earlier run of this window already collect successfully?
             SINCE=$(date -u -d "$TODAY - 3 days" +%FT%TZ)
             DONE=0
-            for ID in $(gh run list --workflow monthly-reviews.yml --limit 10 --json databaseId,createdAt --jq ".[] | select(.createdAt > \"$SINCE\") | .databaseId"); do
+            for ID in $(gh run list --workflow reviews.yml --limit 10 --json databaseId,createdAt --jq ".[] | select(.createdAt > \"$SINCE\") | .databaseId"); do
               if gh api "repos/$GH_REPO/actions/runs/$ID/jobs" --jq '[.jobs[] | select(.name == "collect" and .conclusion == "success")] | length' | grep -qv '^0$'; then DONE=1; fi
             done
             if [ "$DONE" = 0 ]; then echo "No successful collection yet, retrying."; echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
@@ -116,4 +116,4 @@ jobs:
         run: |
           if [ "$ATTEMPT" -ge 6 ]; then echo "Gave up after $ATTEMPT attempts."; exit 0; fi
           sleep 480
-          gh workflow run monthly-reviews.yml -f attempt=$((ATTEMPT + 1))
+          gh workflow run reviews.yml -f attempt=$((ATTEMPT + 1))
